@@ -1,0 +1,35 @@
+name: Deploy BuildCalc Pro to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pro/**'
+      - '.github/workflows/deploy-buildcalc-pro.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload static app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pro
+      - id: deploy
+        name: Publish
+        uses: actions/deploy-pages@v4
